@@ -1,0 +1,5 @@
+PERIOD_MS = 250
+OFFSETS = [-3, 0, 2]
+GROUPS = [[1, 2], [3, 4]]
+DISABLED = []
+CALIBRATION = [250, [-3, 0, 2], [[1, 2], [3, 4]]]
