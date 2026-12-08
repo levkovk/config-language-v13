@@ -165,9 +165,32 @@ class CliTests(unittest.TestCase):
             [sys.executable, '-m', 'src.main', '--help'],
             cwd=ROOT, capture_output=True,
         )
-        self.assertEqual(process.returncode, 0)
+        self.assertEqual(process.returncode, 0, process.stderr)
         self.assertIn(b'--input', process.stdout)
         self.assertIn(b'--output', process.stdout)
+
+    def test_help_in_western_locale(self):
+        """Русская справка работает даже при исходной кодировке cp1252."""
+        process = subprocess.run(
+            [sys.executable, '-m', 'src.main', '--help'],
+            cwd=ROOT, capture_output=True,
+            env=dict(os.environ, PYTHONIOENCODING='cp1252'),
+        )
+        self.assertEqual(process.returncode, 0, process.stderr)
+        self.assertIn('Перевод', process.stdout.decode('utf-8'))
+
+    def test_errors_in_western_locale(self):
+        """Ошибка исходника также выводится без сбоя кодировки."""
+        self.input.write_text('(define A @[Missing])', encoding='utf-8')
+        process = subprocess.run(
+            [sys.executable, '-m', 'src.main', '-i', str(self.input),
+             '-o', str(self.output)],
+            cwd=ROOT, capture_output=True,
+            env=dict(os.environ, PYTHONIOENCODING='cp1252'),
+        )
+        self.assertEqual(process.returncode, 1)
+        self.assertIn('не объявлена', process.stderr.decode('utf-8'))
+        self.assertNotIn(b'Traceback', process.stderr)
 
 
 if __name__ == '__main__':

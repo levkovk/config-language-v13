@@ -31,6 +31,7 @@ def build_parser():
 
 def main(argv=None):
     """Преобразовать файл; ожидаемые ошибки вывести без traceback."""
+    _configure_console()
     args = build_parser().parse_args(argv)
     try:
         convert_file(args.input, args.output)
@@ -38,6 +39,14 @@ def main(argv=None):
         print(f'ошибка: {err}', file=sys.stderr)
         return EXIT_ERROR
     return EXIT_OK
+
+
+def _configure_console():
+    """Сделать русскую справку и ошибки доступными в любой локали."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, 'reconfigure', None)
+        if reconfigure is not None:
+            reconfigure(encoding='utf-8')
 
 
 def convert_file(input_path, output_path):
